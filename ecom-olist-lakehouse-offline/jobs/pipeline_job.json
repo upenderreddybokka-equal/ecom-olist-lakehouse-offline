@@ -1,0 +1,46 @@
+{
+  "name": "ecom-olist-offline-pipeline",
+  "tasks": [
+    {
+      "task_key": "bronze",
+      "notebook_task": {
+        "notebook_path": "notebooks/01_bronze_ingest_from_repo.py"
+      },
+      "job_cluster_key": "basic"
+    },
+    {
+      "task_key": "silver",
+      "depends_on": [
+        {
+          "task_key": "bronze"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "notebooks/02_silver_transform_clean.py"
+      },
+      "job_cluster_key": "basic"
+    },
+    {
+      "task_key": "gold",
+      "depends_on": [
+        {
+          "task_key": "silver"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "notebooks/03_gold_marts.sql"
+      },
+      "job_cluster_key": "basic"
+    }
+  ],
+  "job_clusters": [
+    {
+      "job_cluster_key": "basic",
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "num_workers": 1,
+        "node_type_id": "i3.xlarge"
+      }
+    }
+  ]
+}
